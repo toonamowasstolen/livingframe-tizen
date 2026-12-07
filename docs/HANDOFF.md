@@ -19,3 +19,6 @@ Quests: QUEST-0001, QUEST-0004. Branch `quest/0001-0004-toolchain-scaffold-resea
 **Decisions:** independent implementation (no upstream code copied); `tv-samsung` profile with `tv` as fallback; package via a staged copy instead of `build-web`; ES5 JavaScript; Frame-remote keys (BACK/OK/UP/DOWN) rather than number keys.
 
 **Next action (owner, QUEST-0002):** follow docs/TOOLCHAIN.md § One-time owner setup: Developer Mode with this Mac's IP and a reboot; connect the TV in VS Code; install the Samsung Certificate Extension; create the Samsung certificate profile with the TV's DUID; set `.env.tizen`; then the dev session runs `scripts/package.sh && scripts/deploy.sh` and records model/firmware/runtime.
+
+## 2026-12-07 (later) — Claude Code, QUEST-0002 progress
+The owner enabled Developer Mode; the connection failed until the TV was unplugged for about 30 s, after which sdb and VS Code both connect. Test TV: QN75LS03TAFXZA (2020 Frame), Tizen platform 5.5, `can_launch:tv-samsung`, armv7, no root. `required_version` 5.5 is now confirmed. Next: owner installs the Samsung Certificate Extension and creates a Samsung profile with this TV's DUID; then package, deploy and launch from the TV UI.

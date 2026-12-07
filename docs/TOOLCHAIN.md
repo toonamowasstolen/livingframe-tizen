@@ -57,7 +57,7 @@ tizen run -p sSGrLHSKsI.LivingFrameDiag -t "$TIZEN_TARGET"
 
 Based on Samsung's VS Code docs (developer.samsung.com/smarttv/develop/tools/additional-tools/vscode/creating-certificates.html and connecting-to-tv-device.html); exact UI labels **UNVERIFIED** in this install.
 
-1. **TV Developer Mode:** Smart Hub → Apps → App Settings (or the Apps panel), enter `12345`, switch Developer mode On, enter this Mac's LAN IP, OK, then fully reboot the TV (hold power until it restarts). "Develop Mode" should appear at the top of Apps.
+1. **TV Developer Mode:** Smart Hub → Apps → App Settings (or the Apps panel), enter `12345`, switch Developer mode On, enter this Mac's LAN IP, OK, then **unplug the TV for about 30 s** (VERIFIED: a remote power press on a Frame only toggles Art Mode, and port 26101 stayed closed until a full power-cycle). Use the Mac interface that routes to the TV (`route -n get <tv-address>`) as the host IP. "Develop Mode" should appear at the top of Apps.
 2. **Record (privately, not in Git)** the TV's address and model/firmware (Settings → Support → About This TV).
 3. **Connect:** in VS Code, Tizen extension → Actions → Connect Device → Remote Devices → + Create Custom Connection (TV address, port 26101) → Connect. Or run `sdb connect <tv-address>:26101`. Accept any prompt on the TV.
 4. **Install the Samsung Certificate Extension** (2.0.73 or newer, ideally 2.0.75) through the Tizen extension's Packages → Advanced / extension packages, or by adding the zip as an extra repository. The CLI route documented by Samsung is `package-manager-cli extra --add -n <name> -f <zip>`, but this install's package-manager CLI fails (above), so the VS Code UI is preferred.

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <widget xmlns="http://www.w3.org/ns/widgets" xmlns:tizen="http://tizen.org/ns/widgets" id="https://github.com/toonamowasstolen/livingframe-tizen/diagnostic" version="0.1.0" viewmodes="maximized">
-	<!-- required_version is PROVISIONAL (5.5 = 2020 TVs) until the stock Frame's Tizen version is recorded in QUEST-0002. -->
+	<!-- required_version 5.5 = stock test Frame QN75LS03TAFXZA (2020), sdb platform_version 5.5. -->
 	<tizen:application id="sSGrLHSKsI.LivingFrameDiag" package="sSGrLHSKsI" required_version="5.5"/>
 	<name>LivingFrame Diagnostic</name>
 	<description>LivingFrame runtime diagnostic. No network access required.</description>

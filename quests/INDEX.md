@@ -3,7 +3,7 @@
 | Quest | Scope | Status |
 |---|---|---|
 | [QUEST-0001](QUEST-0001.md) | Local toolchain and diagnostic scaffold | Complete pending PR review |
-| [QUEST-0002](QUEST-0002.md) | Physical TV signing and installation | Ready for owner (Samsung certificate + TV access) |
+| [QUEST-0002](QUEST-0002.md) | Physical TV signing and installation | In progress: TV connected via sdb; Samsung certificate pending |
 | [QUEST-0003](QUEST-0003.md) | LAN launch and playback diagnostics | Blocked by 0002 |
 | [QUEST-0004](QUEST-0004.md) | Reference-project research and license review | Complete pending PR review |
 
