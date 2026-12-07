@@ -22,3 +22,6 @@ Quests: QUEST-0001, QUEST-0004. Branch `quest/0001-0004-toolchain-scaffold-resea
 
 ## 2026-12-07 (later) — Claude Code, QUEST-0002 progress
 The owner enabled Developer Mode; the connection failed until the TV was unplugged for about 30 s, after which sdb and VS Code both connect. Test TV: QN75LS03TAFXZA (2020 Frame), Tizen platform 5.5, `can_launch:tv-samsung`, armv7, no root. `required_version` 5.5 is now confirmed. Next: owner installs the Samsung Certificate Extension and creates a Samsung profile with this TV's DUID; then package, deploy and launch from the TV UI.
+
+## 2026-12-07 (later) — Claude Code, QUEST-0002 signed install
+The owner created the Samsung profile `livingframe` with the extension's built-in "Tizen: Create Certificate" (no separate certificate extension needed). `scripts/package.sh && scripts/deploy.sh` installed and launched `sSGrLHSKsI.LivingFrameDiag` 0.1.0 on the test Frame (VERIFIED on TV via the SDK). Next: owner launches it from the Apps UI, reads back model/firmware/runtime, and tests BACK exit; then QUEST-0003.
