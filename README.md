@@ -3,12 +3,13 @@
 Experimental Samsung TV web application for local static and animated artwork. First milestone: a signed diagnostic WGT installed on a stock Samsung Frame. No purchases or paid services for proof of concept.
 
 ## Official development references
-- https://developer.samsung.com/smarttv/develop/getting-started/setting-up-sdk/installing-tv-sdk.html
+- https://developer.samsung.com/smarttv/develop/tools/additional-tools/vscode-extension-new.html
+- https://github.com/Samsung/tizen-docs/blob/master/docs/sdk-tools/baseline-sdk/setup/install-sdk.md
 - https://developer.samsung.com/smarttv/develop/getting-started/setting-up-sdk/creating-certificates.html
 - https://developer.samsung.com/smarttv/develop/getting-started/using-sdk/tv-device.html
 - https://developer.samsung.com/smarttv/develop/api-references/samsung-product-api-references/avplay-api.html
 
-Use Tizen Studio, TV extension and Samsung Certificate Extension >=2.0.73 (older versions cannot create certificates after September 2025). Samsung account, author/distributor certificate and target DUID required. Enable Developer Mode in Apps (12345, host IP, reboot), connect via sdb, permit installation, build and sign WGT, install. Local development has no documented paid membership requirement; commercial distribution costs/policy remain unverified. Do not update firmware solely for testing without owner approval. Never commit signing material, DUIDs, tokens or private network details.
+Use the supported VS Code Tizen extension (tizen.vscode-tizen-csharp) and auxiliary Tizen TV extension (publisher samsungtvsdk). Tizen Studio is retired; do not install it. Let the extension install the Baseline SDK, then use Packages > Advanced for the TV extension and Tizen: Install Tizen CLI. Verify Samsung TV signing/certificate support in the installed toolchain; older Samsung Certificate Extension versions below 2.0.73 cannot create certificates after September 2025. Current references: https://github.com/Samsung/tizen-docs/blob/master/docs/sdk-tools/baseline-sdk/setup/install-sdk.md and https://developer.samsung.com/smarttv/develop/tools/additional-tools/vscode-extension-new.html. Some older Samsung TV guides still describe the retired IDE. Samsung account, author/distributor certificate and target DUID required. Enable Developer Mode in Apps (12345, host IP, reboot), connect via sdb, permit installation, build and sign WGT, install. Local development has no documented paid membership requirement; commercial distribution costs/policy remain unverified. Do not update firmware solely for testing without owner approval. Never commit signing material, DUIDs, tokens or private network details.
 
 ## Reference projects (research only)
 - https://github.com/rfsmason/immich-tv-for-samsung — fullscreen viewer, ambient mode, lifecycle, older Tizen support.
