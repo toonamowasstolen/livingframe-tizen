@@ -1,0 +1,28 @@
+# Signing and local credentials
+*.p12
+*.pfx
+*.pem
+*.key
+*.crt
+*.cer
+*.wgt
+.env
+.env.*
+!.env.example
+profiles.xml
+author-signature.xml
+signature*.xml
+# SDK / generated output
+tizen-studio/
+tizen-sdk/
+tizen-studio-data/
+.build/
+build/
+dist/
+node_modules/
+# Local diagnostics
+*.log
+diagnostics-local/
+.DS_Store
+Thumbs.db
+.vscode/settings.json
