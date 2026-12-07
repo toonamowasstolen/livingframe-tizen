@@ -1,6 +1,6 @@
 # QUEST-0002 — Physical TV signing and deployment
 
-Status: **Ready for owner**. Unblocked by QUEST-0001; needs owner TV access, Samsung-account sign-in and Samsung Certificate Extension install. Step list: [docs/TOOLCHAIN.md](../docs/TOOLCHAIN.md#one-time-owner-setup-for-tv-signing-quest-0002).
+Status: **Complete pending PR review** (2026-12-07). Earlier status: Ready for owner. Unblocked by QUEST-0001; needs owner TV access, Samsung-account sign-in and Samsung Certificate Extension install. Step list: [docs/TOOLCHAIN.md](../docs/TOOLCHAIN.md#one-time-owner-setup-for-tv-signing-quest-0002).
 
 Collect model/firmware (no unique IDs committed); enable Developer Mode with owner, connect via SDB, create Samsung TV signing profile with target DUID locally, install signed diagnostic WGT and launch via TV UI. Verify app version and runtime; document repeatable deployment and negative results. Never commit credentials/certificates/DUID/IP. Do not update firmware or use privileged modifications.
 
@@ -42,3 +42,7 @@ Acceptance: actual stock TV installation and foreground launch confirmed, or exa
 | Events | load, checks, focus; arrow keys 37–40 received |
 
 **Pending:** launch from the Apps UI (not SDK); BACK exit.
+
+## Apps-UI launch and exit (2026-12-07, VERIFIED on TV by owner)
+- BACK exits the app. Launch from the TV Apps panel (not SDK) works. **QUEST-0002 acceptance met.**
+- The 0.1.0 tile showed as a blank square with no name (117x117 placeholder icon). 0.1.1 ships a generated 512x423 icon (source `assets/icon-source.html`, rendered with headless Chrome) and was reinstalled. Tile appearance is pending owner confirmation.

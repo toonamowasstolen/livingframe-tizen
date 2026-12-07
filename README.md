@@ -37,4 +37,4 @@ cp .env.example .env.tizen      # then set TIZEN_PROFILE and TIZEN_TV_HOST local
 scripts/package.sh && scripts/deploy.sh
 ```
 
-This repository is public: keep private integration details and device-specific logs out of it. Current state: the diagnostic WGT builds locally with an emulator-only signature. No Samsung-signed build exists yet and nothing has been installed on a TV (see QUEST-0002).
+This repository is public: keep private integration details and device-specific logs out of it. Current state: the diagnostic WGT builds locally with an emulator-only signature. A Samsung-signed build is installed on the stock test Frame (LS03T 2020, Tizen 5.5) and launches from the Apps panel (QUEST-0002).

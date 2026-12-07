@@ -28,3 +28,6 @@ The owner created the Samsung profile `livingframe` with the extension's built-i
 
 ## 2026-12-07 (later) — Claude Code, diagnostic readout
 On-screen results recorded in QUEST-0002: LS03T `20_NIKEM_FRAME`, firmware T-NKMAKUC-2743.0, Tizen 5.5, Chromium 69, 1920x1080 viewport on a UHD panel, H.264/HEVC reported playable, AVPlay present without setSeamlessLooping, setScreenSaver calls succeed, systeminfo DISPLAY reports 1x1 (unreliable). Pending: Apps-UI launch and BACK exit; then QUEST-0003.
+
+## 2026-12-07 (later) — Claude Code, QUEST-0002 complete
+Owner verified BACK exit and launch from the TV Apps panel. The tile was blank with the 117x117 icon, so 0.1.1 adds a 512x423 generated icon and was reinstalled (tile pending owner check). QUEST-0003 is now Ready: ordinary LAN launch, HDMI return, reboot persistence, generated 4K AVC/HEVC loop tests (needs ffmpeg or another free generator; ffmpeg is not installed), and screensaver suppression timing.
