@@ -4,3 +4,18 @@ Append dated entries with sender, quest, branch/commit/PR, work done, commands/t
 
 ## 2026-12-07 — ChatGPT → local Claude Code
 Owner reports Samsung developer account and SDK installed successfully in an empty local folder. Repository charter and quests created; no application implementation, build, signing or TV test yet. Start QUEST-0001; QUEST-0004 may be researched separately. Do not start full server or driver integration. Record actual toolchain and scaffold, then report physical steps needed for QUEST-0002.
+
+## 2026-12-07 — Claude Code (primary dev session) → owner / next session
+Quests: QUEST-0001, QUEST-0004. Branch `quest/0001-0004-toolchain-scaffold-research`; PR linked from the quest ledger once it is opened.
+
+**Work done:** inspected the installed toolchain (no reinstall); added the diagnostic app `app/` (`sSGrLHSKsI.LivingFrameDiag` v0.1.0, `tv-samsung`, provisional `required_version` 5.5); added `scripts/check.mjs`, `scripts/package.sh`, `scripts/deploy.sh`, `.env.example`; wrote `docs/TOOLCHAIN.md` and `docs/REFERENCE-RESEARCH.md`; updated README, quests and ledger.
+
+**Tests (VERIFIED locally):** `node scripts/check.mjs` passes (SDK schema valid), and its negative tests fail as expected; `scripts/package.sh --emulator` builds a 7-file WGT; the signed build refuses without a profile; headless Chrome renders the page with graceful "unsupported" probes; `sdb devices` runs (no device). **Nothing has been tested on a TV.**
+
+**Findings:** Tizen CLI 2.5.25 and sdb 4.2.36 under `$HOME/.tizen-extension-platform/server/sdktools/data`; `tizen build-web` and `tizen list` crash (`NoClassDefFoundError`); `tizen package` without a profile signs emulator-only; the CLI and the TV extension use separate, empty `profiles.xml` stores; the TV emulator is x86_64-only.
+
+**Blockers:** Samsung Certificate Extension (≥ 2.0.73) is not installed, and no Samsung signing profile exists. That needs owner Samsung-account sign-in and the TV's DUID, so a TV-installable WGT cannot be produced yet.
+
+**Decisions:** independent implementation (no upstream code copied); `tv-samsung` profile with `tv` as fallback; package via a staged copy instead of `build-web`; ES5 JavaScript; Frame-remote keys (BACK/OK/UP/DOWN) rather than number keys.
+
+**Next action (owner, QUEST-0002):** follow docs/TOOLCHAIN.md § One-time owner setup: Developer Mode with this Mac's IP and a reboot; connect the TV in VS Code; install the Samsung Certificate Extension; create the Samsung certificate profile with the TV's DUID; set `.env.tizen`; then the dev session runs `scripts/package.sh && scripts/deploy.sh` and records model/firmware/runtime.
