@@ -25,3 +25,6 @@ The owner enabled Developer Mode; the connection failed until the TV was unplugg
 
 ## 2026-12-07 (later) — Claude Code, QUEST-0002 signed install
 The owner created the Samsung profile `livingframe` with the extension's built-in "Tizen: Create Certificate" (no separate certificate extension needed). `scripts/package.sh && scripts/deploy.sh` installed and launched `sSGrLHSKsI.LivingFrameDiag` 0.1.0 on the test Frame (VERIFIED on TV via the SDK). Next: owner launches it from the Apps UI, reads back model/firmware/runtime, and tests BACK exit; then QUEST-0003.
+
+## 2026-12-07 (later) — Claude Code, diagnostic readout
+On-screen results recorded in QUEST-0002: LS03T `20_NIKEM_FRAME`, firmware T-NKMAKUC-2743.0, Tizen 5.5, Chromium 69, 1920x1080 viewport on a UHD panel, H.264/HEVC reported playable, AVPlay present without setSeamlessLooping, setScreenSaver calls succeed, systeminfo DISPLAY reports 1x1 (unreliable). Pending: Apps-UI launch and BACK exit; then QUEST-0003.

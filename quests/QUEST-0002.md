@@ -22,3 +22,23 @@ Acceptance: actual stock TV installation and foreground launch confirmed, or exa
 - `scripts/package.sh` → signed `LivingFrameDiag-0.1.0.wgt`. `scripts/deploy.sh` → `install-permit`, `tizen install` ("install completed", about 2.4 s), `tizen run` ("successfully launched").
 
 **Pending owner confirmation:** launch from the TV's Apps UI (not SDK), on-screen model/firmware/runtime readout, BACK exit.
+
+## On-screen diagnostic readout (2026-12-07, VERIFIED on TV; owner photos, not committed)
+
+| Probe | Result |
+|---|---|
+| Model / model code | LS03T / `20_NIKEM_FRAME` |
+| Firmware | T-NKMAKUC-2743.0 |
+| Platform / Web API / Product API | 5.5 / 3.0 / 3.5 |
+| User agent | `Mozilla/5.0 (SMART-TV; LINUX; Tizen 5.5) AppleWebKit/537.36 (KHTML, like Gecko) 69.0.3497.106/5.5 TV Safari/537.36` |
+| Viewport / screen | 1920x1080 / 1920x1080 @1x |
+| systeminfo DISPLAY | **1x1** (unreliable on this TV; do not use) |
+| UHD / 8K panel | true / false |
+| H.264 High 5.1, HEVC Main10 5.1 (`canPlayType`) | probably / probably |
+| H.264, HEVC (MSE) | true / true |
+| AVPlay / setSeamlessLooping | present / **absent** |
+| setScreenSaver | present; OFF/ON/OFF calls returned success (actual suppression untested) |
+| tvinputdevice, localStorage, IndexedDB | true |
+| Events | load, checks, focus; arrow keys 37–40 received |
+
+**Pending:** launch from the Apps UI (not SDK); BACK exit.
