@@ -44,6 +44,6 @@ Conclusions: REST launch and close work from both HDMI and the TV's own Home/TV 
 | Tone clip muted / unmuted | Muted silent; unmuted 440 Hz tone audible (owner) |
 | AVPlay seek restart (4K H.264, 4K HEVC), stop/prepare (4K HEVC), setLooping (4K HEVC) | **All failed before playback**: `prepareAsync` error `InvalidValuesError`, state IDLE. `webapis.avplay.setLooping` **exists** on this TV and `setLooping(true)` returned without error (it was called before prepare). |
 | Still image, screensaver OFF requested | **No screensaver or Art Mode within 15 min** (owner) |
-| Still image, screensaver default | In progress |
+| Still image, screensaver default (control) | **No screensaver or Art Mode within 15 min** either (owner). So on this TV a foreground web app showing a still is not interrupted within 15 min regardless of `setScreenSaver`; the API call has no observable effect at this duration. Longer idle (e.g. Auto Power Off / Eco timers) untested. |
 
 v0.2.0 AVPlay setup: URL from `location.href`, `setDisplayRect`, `setDisplayMethod`, `setStreamingProperty('SET_MODE_4K','TRUE')`, `setLooping` before prepare. **v0.2.1** tries source variants in turn (`href`, bare path, `tizen.filesystem` `wgt-package` URI, `href` + SET_MODE_4K), calls `setLooping` after prepare, adds a 1080p AVPlay baseline test, and shows the attempts and page URL on screen. Built, pending install.
