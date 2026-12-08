@@ -26,3 +26,5 @@ diagnostics-local/
 .DS_Store
 Thumbs.db
 .vscode/settings.json
+# Generated test media (scripts/make-media.sh)
+app/media/

@@ -1,0 +1,40 @@
+html { background: transparent; margin: 0; width: 100%; height: 100%; }
+body {
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  background: #111214;
+  color: #e8e6e1;
+  font-family: "SamsungOne", "Helvetica Neue", Arial, sans-serif;
+  font-size: 22px;
+  overflow: hidden;
+}
+header { padding: 32px 60px 8px; }
+h1 { margin: 0; font-size: 40px; font-weight: 600; }
+h1 span { color: #c8a050; font-weight: 400; }
+h2 { font-size: 26px; color: #c8a050; margin: 0 0 12px; }
+.hint { color: #8a8a8a; margin: 8px 0 0; }
+main { display: flex; padding: 16px 60px; height: calc(100% - 140px); box-sizing: border-box; }
+section { flex: 1; overflow: hidden; }
+section + section { margin-left: 40px; flex: 0 0 34%; }
+table { border-collapse: collapse; width: 100%; }
+td { padding: 3px 12px 3px 0; vertical-align: top; word-break: break-all; }
+td:first-child { color: #a8a8a8; white-space: nowrap; word-break: normal; width: 1%; }
+.ok { color: #7ccf8a; }
+.no { color: #d9a441; }
+.err { color: #e57373; }
+ol { margin: 0; padding-left: 28px; font-size: 18px; color: #c0c0c0; }
+
+/* Playback Lab */
+#lab { display: none; position: fixed; left: 0; top: 0; width: 100%; height: 100%; background: #000; }
+body.lab-transparent, body.lab-transparent #lab { background: transparent; }
+body.lab-transparent header, body.lab-transparent main { visibility: hidden; }
+#lab-stage { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+.lab-media { position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: contain; background: transparent; }
+#lab-menu { position: absolute; left: 0; top: 0; width: 100%; height: 100%; padding: 32px 60px; box-sizing: border-box; background: #111214; }
+#lab-menu ol { font-size: 26px; line-height: 1.55; }
+#lab-menu li.sel { color: #111214; background: #c8a050; }
+#lab-overlay { display: none; position: absolute; left: 30px; top: 30px; max-width: 1100px; padding: 14px 18px;
+  background: rgba(0, 0, 0, 0.72); border-radius: 6px; }
+#lab-overlay pre { margin: 0; font: 20px/1.35 Menlo, "DejaVu Sans Mono", monospace; color: #e8e6e1; white-space: pre-wrap; }
+#lab-events { margin-top: 10px !important; color: #a8a8a8 !important; font-size: 17px !important; }

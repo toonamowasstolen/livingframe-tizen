@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LivingFrame Diagnostic</title>
+<link rel="stylesheet" href="css/style.css">
+<!-- Samsung Product API loader. Resolved by the TV runtime; absent in desktop browsers (handled gracefully). -->
+<script src="$WEBAPIS/webapis/webapis.js"></script>
+</head>
+<body>
+<header>
+  <h1>LivingFrame Diagnostic <span id="version">v?</span></h1>
+  <p class="hint">BACK: exit &nbsp;·&nbsp; OK: re-run checks &nbsp;·&nbsp; UP: screensaver off &nbsp;·&nbsp; DOWN: screensaver on &nbsp;·&nbsp; RIGHT: playback lab</p>
+</header>
+<main>
+  <section>
+    <h2>Runtime</h2>
+    <table id="results"></table>
+  </section>
+  <section>
+    <h2>Events</h2>
+    <ol id="events"></ol>
+  </section>
+</main>
+<script src="js/devconfig.js"></script>
+<script src="js/main.js"></script>
+<script src="js/lab.js"></script>
+</body>
+</html>

@@ -21,4 +21,20 @@ Review upstream licenses and pin revisions before any reuse; independent impleme
 ## Diagnostic acceptance
 Record stock test TV model, firmware and runtime (no unique identifiers). Install minimal WGT, verify launch from TV UI and ordinary LAN control separately, then test foreground lifecycle, HDMI return, 4K H.264/HEVC, loop gap, mute, screensaver, cache/storage, available public sensor/picture APIs and reboot persistence. AVPlay setLooping is documented for B2B; setSeamlessLooping starts at API 10.0 and local files only. Test HTML video loop and AVPlay restart instead of assuming support. Use generated test media, no paid art. Report evidence, negative results and blockers. No production integration until launch and exit are demonstrated.
 
-This repository is public: keep private integration details and device-specific logs out of it. No app has been built or installed yet.
+## Repository layout
+- `app/`: diagnostic Tizen TV web app (`sSGrLHSKsI.LivingFrameDiag`, v0.1.0). ES5, no network dependency, generated assets only. It shows the app version, runtime/product info, codec/API support and lifecycle/key events. BACK exits; OK re-runs the checks; UP/DOWN turn the screensaver off/on.
+- `scripts/check.mjs`: static checks (config.xml rules and SDK schema, ES5 syntax, missing references, no signing material in `app/`).
+- `scripts/package.sh`: stages `app/` and signs it as `dist/LivingFrameDiag-<version>.wgt` (`--emulator` for an emulator-only test signature).
+- `scripts/deploy.sh`: `sdb connect`, `install-permit`, `install`, `run`, using the git-ignored `.env.tizen` (template: `.env.example`).
+- `docs/TOOLCHAIN.md`: installed tool versions, observed CLI behaviour, owner signing/TV setup.
+- `docs/REFERENCE-RESEARCH.md`: reference projects, pinned revisions, licenses, recommendations.
+
+## Quick start
+```sh
+node scripts/check.mjs
+scripts/package.sh --emulator   # verifies the toolchain; cannot be installed on a TV
+cp .env.example .env.tizen      # then set TIZEN_PROFILE and TIZEN_TV_HOST locally
+scripts/package.sh && scripts/deploy.sh
+```
+
+This repository is public: keep private integration details and device-specific logs out of it. Current state: the diagnostic WGT builds locally with an emulator-only signature. A Samsung-signed build is installed on the stock test Frame (LS03T 2020, Tizen 5.5) and launches from the Apps panel (QUEST-0002).
