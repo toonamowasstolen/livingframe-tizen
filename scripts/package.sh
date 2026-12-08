@@ -27,6 +27,13 @@ else
   echo "warning: app/media missing; Playback Lab tests will fail. Run scripts/make-media.sh" >&2
 fi
 
+# Development-only media server for Playback Lab HTTP tests (LF_DEV_MEDIA_BASE in .env.tizen). The address is
+# written only into the staged build, never into app/ or Git.
+if [ -n "${LF_DEV_MEDIA_BASE:-}" ]; then
+  printf 'window.LF_DEV = { mediaBase: %s };\n' "\"$LF_DEV_MEDIA_BASE\"" > "$STAGE_DIR/js/devconfig.js"
+  echo "Dev media base configured for this build."
+fi
+
 OUT_TMP="$REPO_ROOT/build/out"
 rm -rf "$OUT_TMP"
 mkdir -p "$OUT_TMP"

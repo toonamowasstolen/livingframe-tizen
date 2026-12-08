@@ -152,24 +152,30 @@
     return window.location.href.replace(/[^\/]*([?#].*)?$/, '') + src;
   }
 
+  // v0.2.1 on the test Frame: page location is the virtual file:///index.html, so href/path variants point at nothing;
+  // tizen.filesystem wgt-package resolve throws SecurityError (no filesystem privilege on TV). v0.2.2 tries the real
+  // install path, a path derived from appInfo.iconPath, and an HTTP URL from a local dev media server (build-time config).
+  function appInfo() {
+    try { return tizen.application.getCurrentApplication().appInfo; } catch (e) { return null; }
+  }
+
   function avCandidates(src, cb) {
-    var href = avUrl(src);
-    var list = [
-      { name: 'href', url: href, mode4k: false },
-      { name: 'path', url: href.replace(/^file:\/\//, ''), mode4k: false }
-    ];
-    var tail = [{ name: 'href+4K', url: href, mode4k: true }];
-    var finished = false;
-    var finish = function (extra) { if (finished) { return; } finished = true; cb(list.concat(extra || [], tail)); };
-    try {
-      tizen.filesystem.resolve('wgt-package/' + src, function (f) {
-        finish([{ name: 'fs', url: f.toURI(), mode4k: false }]);
-      }, function (e) { log('fs resolve ' + (e && e.name)); finish(); }, 'r');
-      window.setTimeout(function () { finish(); }, 1500);
-    } catch (e) {
-      log('fs resolve ' + (e && e.name));
-      finish();
+    var list = [];
+    var info = appInfo();
+    var file = src.replace(/^media\//, '');
+    if (info && info.packageId) {
+      var real = '/opt/usr/apps/' + info.packageId + '/res/wgt/' + src;
+      list.push({ name: 'opt-file', url: 'file://' + real });
+      list.push({ name: 'opt', url: real });
     }
+    if (info && info.iconPath && info.iconPath.indexOf('/res/wgt/') > 0) {
+      var base = info.iconPath.slice(0, info.iconPath.indexOf('/res/wgt/') + 9);
+      list.push({ name: 'icon-dir', url: base + src });
+    }
+    var dev = window.LF_DEV && window.LF_DEV.mediaBase;
+    if (dev) { list.push({ name: 'http-dev', url: dev + file }); }
+    list.push({ name: 'href', url: avUrl(src) });
+    cb(list);
   }
 
   function startAvplay(test) {
@@ -199,7 +205,6 @@
         av.open(c.url);
         av.setDisplayRect(0, 0, 1920, 1080);
         try { av.setDisplayMethod('PLAYER_DISPLAY_MODE_FULL_SCREEN'); } catch (e) { log('setDisplayMethod ' + e.name); }
-        if (c.mode4k) { av.setStreamingProperty('SET_MODE_4K', 'TRUE'); }
         av.setListener({
           onbufferingstart: function () { log('av buffering start'); },
           onbufferingcomplete: function () { log('av buffering complete'); },
@@ -239,6 +244,9 @@
 
     function sample() {
       if (!current || current.av !== av) { return; }
+      // v0.2.2: oncurrentplaytime fires about every 500 ms and stops after a seek restart on the test Frame,
+      // so poll getCurrentTime() every frame instead.
+      try { var ms = av.getCurrentTime(); if (typeof ms === 'number') { current.avPos = ms / 1000; } } catch (e) { /* not ready */ }
       track(current.tracker, current.avPos, now());
       current.raf = window.requestAnimationFrame(sample);
     }
@@ -248,14 +256,17 @@
   function restartAv(strategy) {
     var av = current && current.av;
     if (!av) { return; }
-    current.completions++;
+    var run = current;
+    var t0 = now();
+    run.completions++;
+    var mark = function (what) { run.restartTimes = run.restartTimes || []; run.lastRestart = what + ' ' + Math.round(now() - t0) + ' ms'; };
     try {
       if (strategy === 'reprepare') {
         av.stop();
-        av.prepareAsync(function () { av.play(); }, function (e) { log('re-prepare error ' + (e && e.name)); });
+        av.prepareAsync(function () { av.play(); mark('stop/prepare/play'); }, function (e) { log('re-prepare error ' + (e && e.name)); });
       } else {
         av.seekTo(0, function () {
-          try { av.play(); } catch (e) { log('play after seek ' + e.name); }
+          try { av.play(); mark('seek+play'); } catch (e) { log('play after seek ' + e.name); }
         }, function (e) {
           log('seekTo(0) failed ' + (e && e.name) + '; stop/prepare');
           av.stop();
@@ -285,9 +296,12 @@
     var state = '?';
     try { state = current.av.getState(); } catch (e) { /* ignore */ }
     lines.push('stream: ' + (current.streamInfo || 'pending') + '  state: ' + state);
-    lines.push('completions: ' + current.completions + '  position: ' + current.avPos.toFixed(2) + ' s');
+    lines.push('completions: ' + current.completions + '  position: ' + current.avPos.toFixed(2) + ' s' +
+      (current.lastRestart ? '  last restart: ' + current.lastRestart : ''));
     lines.push('attempts: ' + (current.avAttempts.join(' | ') || 'pending') + (current.avConfig ? '  using: ' + current.avConfig : ''));
-    lines.push('page: ' + current.pageUrl);
+    var info = appInfo();
+    lines.push('page: ' + current.pageUrl + '  icon: ' + (info ? info.iconPath : 'n/a'));
+    lines.push('dev media: ' + ((window.LF_DEV && window.LF_DEV.mediaBase) ? 'configured' : 'not configured'));
     return lines;
   }
 
