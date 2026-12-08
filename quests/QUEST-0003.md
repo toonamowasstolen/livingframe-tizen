@@ -36,3 +36,14 @@ Pairing notes: the first 8002 connection waits for an on-screen Allow; if not ac
 | Samsung TV / Home page | REST POST launch | App appears | running/visible true at +8 s and +19 s |
 
 Conclusions: REST launch and close work from both HDMI and the TV's own Home/TV Plus page, and REST status matched the screen in every observed case. An earlier report that the app "did not come up" from the Home page was a misread, not reproduced. **Exiting does not return to the previous HDMI input**, and `KEY_HDMI4` does not select an input on this firmware, so the integration must restore the input with the method its driver already uses on this TV (private driver handoff; not tested here).
+
+### Playback Lab v0.2.0 results (VERIFIED on TV, owner observation and photos, not committed)
+| Test | Result |
+|---|---|
+| HTML `<video loop muted>` 4K H.264 and HEVC, light and 25 Mbps; 1080p H.264 | **Plays and loops with no visible blip or black flash** at the loop point (owner). Measured stall values not yet photographed. |
+| Tone clip muted / unmuted | Muted silent; unmuted 440 Hz tone audible (owner) |
+| AVPlay seek restart (4K H.264, 4K HEVC), stop/prepare (4K HEVC), setLooping (4K HEVC) | **All failed before playback**: `prepareAsync` error `InvalidValuesError`, state IDLE. `webapis.avplay.setLooping` **exists** on this TV and `setLooping(true)` returned without error (it was called before prepare). |
+| Still image, screensaver OFF requested | **No screensaver or Art Mode within 15 min** (owner) |
+| Still image, screensaver default | In progress |
+
+v0.2.0 AVPlay setup: URL from `location.href`, `setDisplayRect`, `setDisplayMethod`, `setStreamingProperty('SET_MODE_4K','TRUE')`, `setLooping` before prepare. **v0.2.1** tries source variants in turn (`href`, bare path, `tizen.filesystem` `wgt-package` URI, `href` + SET_MODE_4K), calls `setLooping` after prepare, adds a 1080p AVPlay baseline test, and shows the attempts and page URL on screen. Built, pending install.

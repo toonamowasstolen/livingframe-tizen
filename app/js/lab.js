@@ -18,6 +18,7 @@
     { id: 'html-h264-4k-heavy', label: 'HTML loop · 4K H.264 · 25 Mbps', kind: 'html', src: 'media/heavy-h264-2160p30.mp4', muted: true },
     { id: 'html-hevc-4k-heavy', label: 'HTML loop · 4K HEVC · 25 Mbps', kind: 'html', src: 'media/heavy-hevc-2160p30.mp4', muted: true },
     { id: 'html-h264-1080', label: 'HTML loop · 1080p H.264 (baseline)', kind: 'html', src: 'media/loop-h264-1080p30.mp4', muted: true },
+    { id: 'av-h264-1080', label: 'AVPlay restart loop · 1080p H.264 (baseline)', kind: 'avplay', src: 'media/loop-h264-1080p30.mp4', strategy: 'seek' },
     { id: 'av-h264-4k-heavy', label: 'AVPlay restart loop · 4K H.264 · 25 Mbps', kind: 'avplay', src: 'media/heavy-h264-2160p30.mp4', strategy: 'seek' },
     { id: 'av-hevc-4k-heavy', label: 'AVPlay restart loop · 4K HEVC · 25 Mbps', kind: 'avplay', src: 'media/heavy-hevc-2160p30.mp4', strategy: 'seek' },
     { id: 'av-hevc-4k-reprep', label: 'AVPlay stop/prepare loop · 4K HEVC · 25 Mbps', kind: 'avplay', src: 'media/heavy-hevc-2160p30.mp4', strategy: 'reprepare' },
@@ -144,8 +145,31 @@
   }
 
   // ---- AVPlay ----
+  // v0.2.0 on the test Frame: every AVPlay test failed at prepareAsync with InvalidValuesError (URL built from
+  // location.href, SET_MODE_4K set, setLooping before prepare). v0.2.1 tries several source/option combinations in turn
+  // and reports which one prepares, so the failing factor is identified on the TV itself.
   function avUrl(src) {
     return window.location.href.replace(/[^\/]*([?#].*)?$/, '') + src;
+  }
+
+  function avCandidates(src, cb) {
+    var href = avUrl(src);
+    var list = [
+      { name: 'href', url: href, mode4k: false },
+      { name: 'path', url: href.replace(/^file:\/\//, ''), mode4k: false }
+    ];
+    var tail = [{ name: 'href+4K', url: href, mode4k: true }];
+    var finished = false;
+    var finish = function (extra) { if (finished) { return; } finished = true; cb(list.concat(extra || [], tail)); };
+    try {
+      tizen.filesystem.resolve('wgt-package/' + src, function (f) {
+        finish([{ name: 'fs', url: f.toURI(), mode4k: false }]);
+      }, function (e) { log('fs resolve ' + (e && e.name)); finish(); }, 'r');
+      window.setTimeout(function () { finish(); }, 1500);
+    } catch (e) {
+      log('fs resolve ' + (e && e.name));
+      finish();
+    }
   }
 
   function startAvplay(test) {
@@ -153,41 +177,66 @@
     if (!av) { current.error = 'AVPlay unavailable'; return; }
     document.body.className += ' lab-transparent';
     el('object', { id: 'lab-avplayer', type: 'application/avplayer', 'class': 'lab-media' }, stageEl);
-    current.av = av;
-    current.avPos = 0;
-    var url = avUrl(test.src);
-    log('avplay open ' + test.src + ' strategy ' + test.strategy);
-    try {
-      av.open(url);
-      av.setDisplayRect(0, 0, 1920, 1080);
-      try { av.setDisplayMethod('PLAYER_DISPLAY_MODE_FULL_SCREEN'); } catch (e) { log('setDisplayMethod ' + e.name); }
-      try { av.setStreamingProperty('SET_MODE_4K', 'TRUE'); } catch (e) { log('SET_MODE_4K ' + e.name); }
-      if (test.strategy === 'native') {
-        if (typeof av.setLooping === 'function') {
-          try { av.setLooping(true); log('setLooping(true) ok'); } catch (e) { log('setLooping ' + e.name); current.error = 'setLooping ' + e.name; }
-        } else {
-          current.error = 'setLooping not present: falling back to seek restart';
-          test = { strategy: 'seek' };
-        }
-      }
-      var strategy = test.strategy;
-      av.setListener({
-        onbufferingstart: function () { log('av buffering start'); },
-        onbufferingcomplete: function () { log('av buffering complete'); },
-        oncurrentplaytime: function (ms) { current.avPos = ms / 1000; },
-        onstreamcompleted: function () { restartAv(strategy); },
-        onerror: function (type) { log('av error ' + type); current.error = 'AVPlay ' + type; },
-        onevent: function (type, data) { log('av event ' + type + ' ' + data); }
-      });
-      av.prepareAsync(function () {
-        log('av prepared');
-        av.play();
-        current.streamInfo = describeStream(av);
-      }, function (e) { log('av prepare error ' + (e && e.name)); current.error = 'prepare ' + (e && e.name); });
-    } catch (e) {
-      log('avplay exception ' + (e && (e.name || e.message)));
-      current.error = 'AVPlay ' + (e && (e.name || e.message));
+    var run = current;
+    run.av = av;
+    run.avPos = 0;
+    run.avAttempts = [];
+    run.pageUrl = window.location.href;
+    var strategy = test.strategy;
+    if (strategy === 'native' && typeof av.setLooping !== 'function') {
+      run.error = 'setLooping not present: using seek restart';
+      strategy = 'seek';
     }
+    log('avplay ' + test.src + ' strategy ' + strategy);
+
+    function attempt(list, i) {
+      if (current !== run) { return; }
+      if (i >= list.length) { run.error = 'all AVPlay source variants failed to prepare'; return; }
+      var c = list[i];
+      var settled = false;
+      try { av.close(); } catch (e) { /* not open yet */ }
+      try {
+        av.open(c.url);
+        av.setDisplayRect(0, 0, 1920, 1080);
+        try { av.setDisplayMethod('PLAYER_DISPLAY_MODE_FULL_SCREEN'); } catch (e) { log('setDisplayMethod ' + e.name); }
+        if (c.mode4k) { av.setStreamingProperty('SET_MODE_4K', 'TRUE'); }
+        av.setListener({
+          onbufferingstart: function () { log('av buffering start'); },
+          onbufferingcomplete: function () { log('av buffering complete'); },
+          oncurrentplaytime: function (ms) { run.avPos = ms / 1000; },
+          onstreamcompleted: function () { log('av stream completed'); restartAv(strategy); },
+          onerror: function (type) { log('av error ' + type); run.error = 'AVPlay ' + type; },
+          onevent: function (type, data) { log('av event ' + type + ' ' + data); }
+        });
+        av.prepareAsync(function () {
+          if (settled || current !== run) { return; }
+          settled = true;
+          run.avAttempts.push(c.name + ': OK');
+          run.avConfig = c.name;
+          log('av prepared via ' + c.name);
+          if (strategy === 'native') {
+            try { av.setLooping(true); log('setLooping(true) after prepare ok'); } catch (e) { log('setLooping ' + e.name); run.error = 'setLooping ' + e.name; }
+          }
+          av.play();
+          run.streamInfo = describeStream(av);
+        }, function (e) {
+          if (settled) { return; }
+          settled = true;
+          run.avAttempts.push(c.name + ': ' + (e && e.name));
+          log(c.name + ' prepare ' + (e && e.name));
+          attempt(list, i + 1);
+        });
+      } catch (e) {
+        if (settled) { return; }
+        settled = true;
+        run.avAttempts.push(c.name + ': ' + (e && (e.name || e.message)) + ' (sync)');
+        log(c.name + ' exception ' + (e && (e.name || e.message)));
+        attempt(list, i + 1);
+      }
+    }
+
+    avCandidates(test.src, function (list) { attempt(list, 0); });
+
     function sample() {
       if (!current || current.av !== av) { return; }
       track(current.tracker, current.avPos, now());
@@ -237,6 +286,8 @@
     try { state = current.av.getState(); } catch (e) { /* ignore */ }
     lines.push('stream: ' + (current.streamInfo || 'pending') + '  state: ' + state);
     lines.push('completions: ' + current.completions + '  position: ' + current.avPos.toFixed(2) + ' s');
+    lines.push('attempts: ' + (current.avAttempts.join(' | ') || 'pending') + (current.avConfig ? '  using: ' + current.avConfig : ''));
+    lines.push('page: ' + current.pageUrl);
     return lines;
   }
 

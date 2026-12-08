@@ -4,7 +4,7 @@
 (function () {
   'use strict';
 
-  var APP_VERSION = '0.2.0'; // must match config.xml widget@version (checked by scripts/check.mjs)
+  var APP_VERSION = '0.2.1'; // must match config.xml widget@version (checked by scripts/check.mjs)
   var KEY_BACK = 10009;
   var KEY_ENTER = 13;
   var KEY_UP = 38;
