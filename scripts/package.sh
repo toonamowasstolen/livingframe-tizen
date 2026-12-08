@@ -21,6 +21,11 @@ mkdir -p "$STAGE_DIR" "$DIST_DIR"
 # Whitelist of runtime files only.
 cp "$APP_DIR/config.xml" "$APP_DIR/index.html" "$APP_DIR/icon.png" "$STAGE_DIR/"
 cp -R "$APP_DIR/css" "$APP_DIR/js" "$STAGE_DIR/"
+if [ -d "$APP_DIR/media" ]; then
+  cp -R "$APP_DIR/media" "$STAGE_DIR/"
+else
+  echo "warning: app/media missing; Playback Lab tests will fail. Run scripts/make-media.sh" >&2
+fi
 
 OUT_TMP="$REPO_ROOT/build/out"
 rm -rf "$OUT_TMP"

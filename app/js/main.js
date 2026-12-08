@@ -4,11 +4,13 @@
 (function () {
   'use strict';
 
-  var APP_VERSION = '0.1.1'; // must match config.xml widget@version (checked by scripts/check.mjs)
+  var APP_VERSION = '0.2.0'; // must match config.xml widget@version (checked by scripts/check.mjs)
   var KEY_BACK = 10009;
   var KEY_ENTER = 13;
   var KEY_UP = 38;
   var KEY_DOWN = 40;
+  var KEY_RIGHT = 39;
+  var LAUNCH_KEY = 'livingframe.launches';
 
   var resultsEl = document.getElementById('results');
   var eventsEl = document.getElementById('events');
@@ -48,6 +50,7 @@
   }
 
   function logEvent(text) {
+    if (window.LF && window.LF.onEvent) { try { window.LF.onEvent(text); } catch (e) { /* ignore */ } }
     var li = document.createElement('li');
     var t = ((Date.now() - startTime) / 1000).toFixed(1);
     li.textContent = '+' + t + 's ' + text;
@@ -142,6 +145,14 @@
       return ok;
     });
     probe('IndexedDB', function () { return has('indexedDB'); });
+    probe('AVPlay setLooping', function () { return has('webapis.avplay.setLooping'); });
+    probe('Dropped-frame API', function () {
+      var v = document.createElement('video');
+      if (v.getVideoPlaybackQuality) { return 'getVideoPlaybackQuality'; }
+      if (typeof v.webkitDroppedFrameCount !== 'undefined') { return 'webkitDroppedFrameCount'; }
+      return false;
+    });
+    probe('Launch history', function () { return launchSummary; });
     probe('Page Visibility', function () { return typeof document.hidden !== 'undefined'; });
 
     logEvent('checks run');
@@ -180,8 +191,14 @@
 
   document.addEventListener('keydown', function (ev) {
     var code = ev.keyCode;
+    if (window.LF.lab && window.LF.lab.active) {
+      window.LF.lab.onKey(code);
+      ev.preventDefault();
+      return;
+    }
     logEvent('key ' + code);
-    if (code === KEY_BACK) { exitApp(); }
+    if (code === KEY_RIGHT && window.LF.lab) { window.LF.lab.open(); }
+    else if (code === KEY_BACK) { exitApp(); }
     else if (code === KEY_ENTER) { runChecks(); }
     else if (code === KEY_UP) { setScreenSaver(true); }
     else if (code === KEY_DOWN) { setScreenSaver(false); }
@@ -193,6 +210,28 @@
   window.addEventListener('pagehide', function () { logEvent('pagehide'); });
   window.addEventListener('focus', function () { logEvent('focus'); });
   window.addEventListener('blur', function () { logEvent('blur'); });
+
+  // Persistent launch history: shows whether storage survives exit, HDMI switching and reboot (QUEST-0003).
+  var launchSummary = 'unavailable';
+  try {
+    var hist = JSON.parse(window.localStorage.getItem(LAUNCH_KEY) || '[]');
+    var prev = hist.length ? new Date(hist[hist.length - 1]).toLocaleString() : 'none';
+    hist.push(Date.now());
+    while (hist.length > 20) { hist.shift(); }
+    window.localStorage.setItem(LAUNCH_KEY, JSON.stringify(hist));
+    var reqd = null;
+    try { reqd = tizen.application.getCurrentApplication().getRequestedAppControl(); } catch (e) { /* desktop */ }
+    var op = reqd && reqd.appControl ? String(reqd.appControl.operation).replace(/^.*\//, '') : 'n/a';
+    launchSummary = 'launch #' + hist.length + ' (stored max 20); previous: ' + prev + '; appControl: ' + op;
+  } catch (e) {
+    launchSummary = 'error: ' + (e && (e.name || e.message));
+  }
+
+  window.LF = window.LF || {};
+  window.LF.has = has;
+  window.LF.logEvent = logEvent;
+  window.LF.setScreenSaver = setScreenSaver;
+  window.LF.version = APP_VERSION;
 
   logEvent('load');
   runChecks();

@@ -5,3 +5,23 @@ Status: Ready (QUEST-0002 complete pending review). Known from diagnostic: AVPla
 Test ordinary paired LAN launch separate from SDK launch, HDMI return and reboot persistence; coordinate driver-session test through private driver handoff. Test generated 4K AVC/HEVC, AVPlay versus HTML video loop gap, mute, screensaver, storage, foreground lifecycle and public sensor/picture APIs. Do not assume commercial signage looping APIs exist. Record methods, measured results, unsupported features and fallback. No production integration until ordinary LAN launch/exit proven.
 
 Acceptance: physical evidence for each capability or explicit unsupported/unverified status; report go/no-go recommendation.
+
+## Progress (2026-12-07)
+
+**Tooling added:** `scripts/make-media.sh` (generated 10 s 30 fps clips: 4K H.264/HEVC light and about 25 Mbps "heavy", 1080p baseline, 440 Hz tone clip, 4K still; git-ignored, regenerate with ffmpeg); app v0.2.0 **Playback Lab** (RIGHT from the diagnostic screen: 13 tests covering HTML loop, AVPlay seek/re-prepare/native loop, mute, still with screensaver OFF or default; on-screen loop counters, wrap stall ms, decoded resolution, dropped frames; persistent launch counter); `scripts/tv-remote.mjs` (LAN control without SDK).
+
+**Desktop sanity check (VERIFIED locally, headless Chrome 158, not TV):** HTML loop of 4K H.264 light: decoded 3840x2160, 2 loops in 24 s, wrap stall about 17 ms (one frame), BACK returns to menu.
+
+**Ordinary LAN launch (VERIFIED on TV, LS03T, firmware T-NKMAKUC-2743.0, app v0.2.0):**
+| Method | Result |
+|---|---|
+| REST `POST http://<tv>:8001/api/v2/applications/<appId>` | **Launches the app, from an HDMI input**; returns `true`, HTTP 200. No pairing needed. |
+| REST `GET` same URL | `{"running":true,"visible":true,"version":"0.2.0"}` |
+| REST `DELETE` same URL | App closed (`running:false`) |
+| WSS :8002 `ms.remote.control` `KEY_RETURN` (paired) | App handles BACK and exits (`running:false`) |
+| WSS :8002 `ed.apps.launch` (DEEP_LINK, NATIVE_LAUNCH), `ed.installedApp.get` | **No reply, no effect** on this firmware |
+| WS :8001 remote channel | `ms.channel.unauthorized` (expected; pairing is on 8002) |
+
+Pairing notes: the first 8002 connection waits for an on-screen Allow; if not accepted in time the TV sends `ms.channel.timeOut`. Device Connection Manager Access Notification had been Disabled, and the owner switched it to First Time Only. IP Remote was already On (used by Control4). Node 24's built-in WebSocket connected but never delivered TV messages, so the script uses a minimal TLS WebSocket client. The REST GET status call failed (timed out) once earlier while the app had never run; later calls answered in about 1.2–1.5 s.
+
+**Remaining:** which input the TV shows after app exit (HDMI return), reboot persistence (launch counter), Playback Lab loop/4K/mute/screensaver results.
