@@ -34,3 +34,6 @@ Owner verified BACK exit and launch from the TV Apps panel. The tile was blank w
 
 ## 2026-12-07 (later) — Claude Code, QUEST-0003 started
 Installed ffmpeg 9.1 (Homebrew, owner approved). Added generated test media, Playback Lab (app v0.2.0) and `scripts/tv-remote.mjs`. VERIFIED on TV: REST POST/GET/DELETE on :8001 `/api/v2/applications/<appId>` launches (from HDMI), reports status and closes the app without pairing; a paired 8002 KEY_RETURN exits it. WebSocket `ed.apps.launch` and `ed.installedApp.get` do nothing on this firmware. These results matter for the private driver integration handoff. Next: HDMI-return observation, reboot persistence, Playback Lab runs.
+
+## 2026-12-07 (later) — Claude Code, QUEST-0003 launch/exit matrix
+Owner-observed: REST launch works from HDMI 4 and from the Home/TV Plus page; status is accurate; app exit lands on SmartThings Home over Samsung TV Plus, not the prior HDMI input; `KEY_HDMI4` over the remote WebSocket does nothing. Driver integration must restore the input itself (raise in private driver handoff). Next: reboot persistence, Playback Lab.

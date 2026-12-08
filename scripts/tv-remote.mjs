@@ -10,7 +10,7 @@
 // Not working on this firmware: WebSocket ms.channel.emit ed.apps.launch (DEEP_LINK and NATIVE_LAUNCH) and
 // ed.installedApp.get return no reply and do nothing. Node's built-in WebSocket did not deliver the TV's messages.
 //
-// Usage: node scripts/tv-remote.mjs launch | status | close | back | pair
+// Usage: node scripts/tv-remote.mjs launch | status | close | back | pair | key KEY_<NAME>
 import { readFileSync, appendFileSync, existsSync } from 'node:fs';
 import { connect as tlsConnect } from 'node:tls';
 import { randomBytes } from 'node:crypto';
@@ -125,5 +125,6 @@ if (cmd === 'launch') await rest('POST');
 else if (cmd === 'status') await rest('GET');
 else if (cmd === 'close') await rest('DELETE');
 else if (cmd === 'back') wsCommand((ws, done) => { key(ws, 'KEY_RETURN'); setTimeout(() => done(0, 'sent KEY_RETURN'), 1000); });
+else if (cmd === 'key' && /^KEY_[A-Z0-9_]+$/.test(process.argv[3] || '')) wsCommand((ws, done) => { key(ws, process.argv[3]); setTimeout(() => done(0, `sent ${process.argv[3]}`), 1000); });
 else if (cmd === 'pair') wsCommand((ws, done) => done(0, 'paired / authorized'));
-else { console.error('usage: node scripts/tv-remote.mjs launch | status | close | back | pair'); process.exit(2); }
+else { console.error('usage: node scripts/tv-remote.mjs launch | status | close | back | pair | key KEY_<NAME>'); process.exit(2); }

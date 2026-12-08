@@ -25,3 +25,14 @@ Acceptance: physical evidence for each capability or explicit unsupported/unveri
 Pairing notes: the first 8002 connection waits for an on-screen Allow; if not accepted in time the TV sends `ms.channel.timeOut`. Device Connection Manager Access Notification had been Disabled, and the owner switched it to First Time Only. IP Remote was already On (used by Control4). Node 24's built-in WebSocket connected but never delivered TV messages, so the script uses a minimal TLS WebSocket client. The REST GET status call failed (timed out) once earlier while the app had never run; later calls answered in about 1.2–1.5 s.
 
 **Remaining:** which input the TV shows after app exit (HDMI return), reboot persistence (launch counter), Playback Lab loop/4K/mute/screensaver results.
+
+### Launch source / exit destination (VERIFIED on TV with owner observation, 2026-12-07)
+| Start state | Action | On screen (owner) | TV status |
+|---|---|---|---|
+| HDMI 4 | REST POST launch | App appears | running/visible true |
+| App running | REST DELETE close | App closes | running false |
+| App running (launched from HDMI) | Paired KEY_RETURN → app `exit()` | **SmartThings Home menu over Samsung TV (TV Plus), not HDMI** | running false |
+| After close | Paired `KEY_HDMI4` | **No input change** | n/a |
+| Samsung TV / Home page | REST POST launch | App appears | running/visible true at +8 s and +19 s |
+
+Conclusions: REST launch and close work from both HDMI and the TV's own Home/TV Plus page, and REST status matched the screen in every observed case. An earlier report that the app "did not come up" from the Home page was a misread, not reproduced. **Exiting does not return to the previous HDMI input**, and `KEY_HDMI4` does not select an input on this firmware, so the integration must restore the input with the method its driver already uses on this TV (private driver handoff; not tested here).
